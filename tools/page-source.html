@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rock Report</title>
+<meta name="claude:search" content="An unofficial, phone-friendly New Jersey Devils fan app that refreshes daily from the NHL's public stats feed. Home shows the record, next game, last game and top players; other tabs list games and results, player stats you can tap to expand, and division and wild-card standings. Red and white sports-app styling with a bottom tab bar, like a team app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--red:#ce1126;--hero:light-dark(#ce1126,#8c0c1b);--bg:light-dark(#f2f2f4,#0e0e10);--card:light-dark(#fff,#1a1a1e);
+--ink:light-dark(#141416,#f1f1f3);--mut:light-dark(#62626c,#a3a3ad);--line:light-dark(#ececef,#2a2a30);--soft:light-dark(#f2f2f4,#25252a);
+--link:light-dark(#b20d22,#ff6b7d);--h:'Barlow Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--link)}
+h1,h2,h3{font-family:var(--h);line-height:1.05;margin:0}
+.in{max-width:640px;margin:0 auto;padding:0 16px}
+.mut{color:var(--mut)}
+[hidden]{display:none!important}
+
+/* header */
+.hero{background:var(--hero);color:#fff;padding:14px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;opacity:.9}
+.top b{font-family:var(--h);font-size:19px;font-style:italic;font-weight:800;opacity:1}
+.hero h1{font-size:56px;font-weight:800;font-style:italic;margin:14px 0 2px}
+.hero p{margin:0;font-size:17px}
+.hchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hchips span{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+body:not([data-v=home]) .hero{padding-bottom:14px}
+body:not([data-v=home]) .hero h1{font-size:30px;margin-top:8px}
+body:not([data-v=home]) :is(.hero p,.hchips){display:none}
+body[data-v=home] .hero{padding-bottom:64px}
+
+/* cards */
+main{padding-top:16px}
+body[data-v=home] main{padding-top:0}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{font-size:24px;margin-bottom:10px}
+.lbl{font-size:13px;font-weight:700;color:var(--link);margin-bottom:2px}
+h2.sec{font-size:30px;margin:6px 0 12px}
+
+/* next game, live */
+.lift{margin-top:-48px}
+.live{box-shadow:0 0 0 2px var(--red)}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:1px}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.4s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.25}}
+#next .opp{font-family:var(--h);font-size:32px;font-weight:700;line-height:1.05;margin:2px 0 8px}
+#next p{margin:2px 0;font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:99px;font-weight:700;text-decoration:none;background:var(--red);color:#fff}
+.btn.alt{background:var(--soft);color:var(--ink)}
+
+/* last game */
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px 8px;margin:10px 0 12px}
+.score .t{font-family:var(--h);font-size:20px;font-weight:700}
+.score .r{text-align:right}
+.score .n{font-family:var(--h);font-size:46px;font-weight:700;line-height:1}
+.score .mid{font-size:14px;color:var(--mut);text-align:center}
+.badge{display:inline-block;font-family:var(--h);font-weight:700;font-size:15px;padding:1px 9px;border-radius:6px;background:var(--soft);color:var(--ink)}
+.badge.W{background:var(--red);color:#fff}
+.card p{margin:6px 0;font-size:15px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.more-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--link)}
+.goals{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
+.goals li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.goals .us{font-weight:700}
+
+/* form dots */
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--h);font-weight:700;font-size:14px;background:var(--soft);color:var(--mut)}
+.dot.W{background:var(--red);color:#fff}
+
+/* leaders & tiles */
+.lead{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.lead:first-child{border-top:0;padding-top:0}
+.lead .k{font-size:14px;color:var(--mut)}
+.lead .v{font-family:var(--h);font-size:28px;font-weight:700;color:var(--link)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.tile .v{font-family:var(--h);font-size:34px;font-weight:700;line-height:1.1}
+.tile .l{font-size:14px;font-weight:600}
+.tile .s{font-size:13px;color:var(--mut)}
+
+/* segmented */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:4px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.seg button{font:inherit;font-weight:700;border:0;background:none;color:var(--mut);min-height:42px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+
+/* game rows */
+.list{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.mo{font-size:13px;font-weight:700;color:var(--mut);padding:14px 16px 4px;margin:0}
+.gm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;min-height:64px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.mo+.gm{border-top:0}
+.gm .dt{text-align:center;line-height:1.1}
+.gm .dt b{display:block;font-family:var(--h);font-size:24px}
+.gm .dt small{font-size:12px;color:var(--mut)}
+.gm .mid b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm .mid small{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm .end{font-family:var(--h);font-size:20px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.chev{color:var(--mut);font-size:22px;font-family:Barlow,sans-serif;font-weight:400}
+
+/* players */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips button{flex:none;font:inherit;font-weight:600;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pl{border-top:1px solid var(--line)}
+.pl:first-child{border-top:0}
+.pl summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;min-height:62px}
+.pl .no{font-family:var(--h);font-size:20px;font-weight:700;color:var(--link);text-align:center}
+.pl .nm b{display:block;font-weight:600}
+.pl .nm small{font-size:14px;color:var(--mut)}
+.pl .big{text-align:right;line-height:1}
+.pl .big b{font-family:var(--h);font-size:28px;display:block}
+.pl .big small{font-size:12px;color:var(--mut)}
+.pl[open] summary{background:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:0;padding:8px 16px 16px}
+dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right}
+@media(max-width:420px){dl{grid-template-columns:minmax(0,1fr)}}
+
+/* standings */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600;border-top:0}
+td.n,th.n{text-align:right}
+td:first-child,th:first-child{padding-left:16px;width:2.4em;color:var(--mut)}
+td:last-child,th:last-child{padding-right:16px}
+tr.me td{background:light-dark(#fdecef,#2c1217);font-weight:700;color:var(--ink)}
+.tl{font-family:var(--h);font-size:20px;font-weight:700;padding:14px 16px 2px}
+.cut td{padding:0;border-top:2px dashed var(--red)}
+
+footer{font-size:13px;color:var(--mut);padding:8px 0 20px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{display:grid;grid-template-columns:repeat(4,1fr);padding:0 4px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current]{color:var(--red)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(min-width:900px){
+ body[data-v=home] :is(main.in,.hero .in){max-width:980px}
+ #v-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+}
+</style>
+</head>
+<body data-v="home">
+<header class="hero"><div class="in">
+ <div class="top"><b>The Rock Report</b><span id="upd">Loading…</span></div>
+ <h1 id="h1">Devils</h1>
+ <p id="sub">Getting the latest from the NHL…</p>
+ <div class="hchips" id="hchips"></div>
+</div></header>
+
+<main class="in">
+ <section id="v-home">
+  <div>
+   <div class="card live" id="live" hidden></div>
+   <div class="card" id="next" hidden></div>
+   <div class="card" id="last" hidden></div>
+  </div>
+  <div>
+   <div class="card"><h2>Last 10 games</h2><div class="dots" id="dots"></div><p class="mut" id="dotsum"></p></div>
+   <div class="card"><h2>Leading the way</h2><div id="leaders"></div><a class="more-link" href="#players">All player stats ›</a></div>
+   <div class="card"><h2>Team at a glance</h2><div class="tiles" id="tiles"></div></div>
+  </div>
+ </section>
+
+ <section id="v-games" hidden>
+  <h2 class="sec">Games</h2>
+  <div class="seg" id="gseg"><button data-f="up" aria-pressed="true">Upcoming</button><button data-f="res" aria-pressed="false">Results</button></div>
+  <div class="list" id="glist"></div>
+  <p class="mut" style="font-size:13px">Times are Eastern. Tap a game for the NHL game center.</p>
+ </section>
+
+ <section id="v-players" hidden>
+  <h2 class="sec">Players</h2>
+  <div class="chips" id="pchips"></div>
+  <div class="list" id="plist"></div>
+  <h2 class="sec" style="margin-top:20px">Goalies</h2>
+  <div class="list" id="glst"></div>
+  <p class="mut" style="font-size:13px">Tap a player for more stats and bio.</p>
+ </section>
+
+ <section id="v-standings" hidden>
+  <h2 class="sec">Standings</h2>
+  <div class="seg" id="sseg"><button data-f="div" aria-pressed="true">Division</button><button data-f="wc" aria-pressed="false">Wild card</button></div>
+  <div id="stand"></div>
+ </section>
+
+ <footer>Unofficial fan page, not affiliated with the New Jersey Devils or the NHL. Stats come from the NHL's public feed and refresh every morning. <span id="foot"></span></footer>
+</main>
+
+<nav class="tabbar" aria-label="Sections"><div class="in" id="tabs">
+ <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Games</a>
+ <a href="#players"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Players</a>
+ <a href="#standings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Standings</a>
+</div></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='America/New_York';
+const F=o=>new Intl.DateTimeFormat('en-US',{timeZone:TZ,...o});
+const dayET=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const sgn=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+const pct=x=>x==null||isNaN(x)?'—':(x*100).toFixed(1)+'%';
+const dec3=x=>x==null||isNaN(x)?'—':x.toFixed(3).replace(/^0/,'');
+const toi=s=>s==null?'—':Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const rec=(w,l,o)=>`${w}-${l}-${o}`;
+const sfx=g=>g.ended==='OT'?' OT':g.ended==='SO'?' SO':'';
+const link=(u,t,c='')=>u&&/^https?:\/\//.test(u)?`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:'';
+const VIEWS=['home','games','players','standings'],ALIAS={overview:'home',schedule:'games',team:'home',roster:'players',prospects:'players'};
+
+function route(){
+  let v=location.hash.slice(1);v=ALIAS[v]||v;if(!VIEWS.includes(v))v='home';
+  VIEWS.forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.dataset.v=v;
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange',()=>{route();scrollTo({top:0})});
+route();
+
+function seg(sel,fn){
+  const box=$(sel);
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.f)});
+}
+
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(render).catch(e=>{
+  $('#h1').textContent='Couldn’t load';$('#sub').textContent='Reload the page to try again. ('+(e.message||e)+')';$('#upd').textContent='';
+});
+
+function render(D){
+  const T=D.team,S=D.standings,me=S.find(r=>r.abbrev===T),by=Object.fromEntries(S.map(r=>[r.abbrev,r]));
+  const games=D.games,done=games.filter(g=>g.result),det=D.details;
+  S.forEach(r=>{r.gfpg=r.gf/Math.max(1,r.gp);r.gapg=r.ga/Math.max(1,r.gp)});
+  const rank=(k,asc)=>1+S.filter(r=>asc?r[k]<me[k]:r[k]>me[k]).length;
+  const bio=Object.fromEntries(['forwards','defensemen','goalies'].flatMap(k=>D.roster[k]||[]).map(p=>[String(p.id),p]));
+  const now=Date.now();
+  let LIVE=null; /* filled in by the live-score subscription below */
+
+  /* header */
+  $('#upd').textContent='Updated '+F({month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(D.generatedAt))+' ET';
+  $('#h1').textContent=rec(me.w,me.l,me.otl);
+  $('#sub').textContent=`${ord(me.divSeq)} in the ${me.div} · ${me.pts} points`;
+  const st=me.streak||'',n=parseInt(st.replace(/\D/g,''))||0;
+  const streak=/^W/.test(st)?`Won ${n} straight`:/^L/.test(st)?`Lost ${n} straight`:n?`${n} straight OT losses`:'';
+  $('#hchips').innerHTML=[streak,`${me.l10} last 10`,`${ord(me.leagueSeq)} in the NHL`].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+
+  /* next game */
+  const nx=games.find(g=>!g.result&&new Date(g.start).getTime()>now-5*3600e3);
+  if(nx){
+    const sd=new Date(nx.start),od=by[nx.opp.abbrev],tm=F({hour:'numeric',minute:'2-digit'}).format(sd);
+    const d=dayET(sd),today=dayET(new Date(now)),tom=dayET(new Date(now+864e5));
+    const when=sd.getTime()<now?'Under way':d===today?(+F({hour:'numeric',hourCycle:'h23'}).format(sd)>=17?'Tonight':'Today')+' · '+tm:d===tom?'Tomorrow · '+tm:F({weekday:'long',month:'short',day:'numeric'}).format(sd)+' · '+tm;
+    $('#next').innerHTML=`<div class="lbl">Next game · ${esc(when)}${nx.sched!=='OK'?' ('+esc(nx.sched.toLowerCase())+')':''}</div>
+      <div class="opp">${nx.home?'vs':'at'} ${esc(nx.opp.place)} ${esc(nx.opp.name)}</div>
+      <p class="mut">${esc(nx.venue)}${nx.tv.length?' · TV: '+esc(nx.tv.join(', ')):''}</p>
+      ${od?`<p class="mut">The ${esc(od.short||nx.opp.name)} are ${esc(rec(od.w,od.l,od.otl))}, ${esc(ord(od.divSeq))} in the ${esc(od.div)}</p>`:''}
+      <div class="btns">${link(nx.link,'Game center','btn')}${link(nx.tickets,'Tickets','btn alt')}</div>`;
+    $('#next').hidden=false;
+  }
+  const hasNext=!$('#next').hidden;
+
+  /* last game */
+  const lg=done.at(-1);
+  if(lg){
+    const d=det[lg.id]||{},word=lg.result==='W'?'Won':lg.result==='L'?'Lost':'OT loss';
+    const ours=(d.goals||[]).filter(g=>g.team===T&&g.p!=='SO');
+    const tag=g=>g.str==='pp'?' (PP)':g.str==='sh'?' (SH)':g.mod==='empty-net'?' (EN)':'';
+    const per=p=>p==='OT'||p==='SO'?p:ord(+p);
+    $('#last').innerHTML=`<div class="lbl">Last game · ${esc(F({weekday:'short',month:'short',day:'numeric'}).format(new Date(lg.start)))}</div>
+      <div class="score"><span class="t">Devils</span><span class="mid"><span class="badge ${esc(lg.result)}">${esc(word)}${esc(sfx(lg))}</span></span><span class="t r">${esc(lg.opp.name)}</span>
+        <span class="n">${lg.gf}</span><span class="mid">${lg.home?'at home':'on the road'}</span><span class="n r">${lg.ga}</span></div>
+      ${ours.length?`<p><b>Devils goals:</b> ${ours.map(g=>esc(g.who)+tag(g)).join(', ')}</p>`:''}
+      ${d.stars?.length?`<p><b>Three stars:</b> ${d.stars.map(s=>esc(s.who)).join(', ')}</p>`:''}
+      ${d.goals?.length?`<details><summary class="more-link">Scoring summary ›</summary><ul class="goals">${d.goals.map(g=>`<li class="${g.team===T?'us':''}"><span class="mut">${esc(per(g.p))} ${esc(g.t)}</span><span>${esc(g.team)} · ${esc(g.who)}${tag(g)}${g.ast.length?`<br><span class="mut" style="font-weight:400">from ${esc(g.ast.join(', '))}</span>`:''}</span></li>`).join('')}</ul></details>`:''}
+      ${link(lg.link,'Game center ›','more-link')}`;
+    $('#last').hidden=false;
+  }
+
+  /* last 10 */
+  const l10=done.slice(-10);
+  $('#dots').innerHTML=l10.map(g=>`<span class="dot ${g.result==='W'?'W':''}" title="${esc(F({month:'short',day:'numeric'}).format(new Date(g.start)))} ${g.home?'vs':'at'} ${esc(g.opp.abbrev)}: ${g.gf}–${g.ga}${esc(sfx(g))}">${g.result==='W'?'W':g.result==='L'?'L':'OT'}</span>`).join('');
+  $('#dotsum').textContent=`${me.l10} over the last ${l10.length} games, oldest first.`;
+
+  /* leaders */
+  const top=(arr,k)=>[...arr].sort((a,b)=>b[k]-a[k])[0];
+  const pts=top(D.skaters,'points'),gl=top(D.skaters,'goals'),as=top(D.skaters,'assists'),gw=top(D.goalies,'wins');
+  const lead=(k,p,v,s='')=>p?`<div class="lead"><span class="k">${esc(k)}</span><span><b>${esc(p.first+' '+p.last)}</b>${s?`<br><span class="mut" style="font-size:14px">${esc(s)}</span>`:''}</span><span class="v">${esc(v)}</span></div>`:'';
+  $('#leaders').innerHTML=lead('Points',pts,pts?.points,pts&&`${pts.goals} goals, ${pts.assists} assists`)+lead('Goals',gl,gl?.goals)+lead('Assists',as,as?.assists)+lead('Goalie wins',gw,gw?.wins,gw&&`${dec3(gw.savePercentage)} save percentage`);
+
+  /* tiles */
+  const ds=Object.values(det),sum=k=>ds.reduce((a,d)=>a+(+d[k]||0),0);
+  $('#tiles').innerHTML=[
+    ['Goals per game',me.gfpg.toFixed(2),`${ord(rank('gfpg'))} in the NHL`],
+    ['Allowed per game',me.gapg.toFixed(2),`${ord(rank('gapg',true))} fewest in the NHL`],
+    ['Power play',pct(sum('ppG')/sum('ppO')),`${sum('ppG')} goals on ${sum('ppO')} chances`],
+    ['Penalty kill',pct(1-sum('ppGA')/sum('ppOA')),`killed ${sum('ppOA')-sum('ppGA')} of ${sum('ppOA')}`],
+  ].map(t=>`<div class="tile"><div class="l">${esc(t[0])}</div><div class="v">${esc(t[1])}</div><div class="s">${esc(t[2])}</div></div>`).join('');
+
+  /* games */
+  const gRow=g=>{
+    const sd=new Date(g.start),L=liveFor();
+    const end=L&&L.gameId===g.id&&!g.result?`<span class="badge W">${/^(OFF|FINAL)$/.test(L.state)?'Final':'Live'}</span>${esc(L.us?.score??0)}–${esc(L.them?.score??0)}`:g.result?`<span class="badge ${esc(g.result)}">${g.result==='W'?'W':g.result==='L'?'L':'OTL'}</span>${g.gf}–${g.ga}${esc(sfx(g))}`:g.gf!=null?`Live ${g.gf}–${g.ga}`:'';
+    const sub=g.result?(g.winGoal&&g.result==='W'?`Winning goal: ${g.winGoal}`:g.venue):`${F({hour:'numeric',minute:'2-digit'}).format(sd)}${g.tv.length?' · '+g.tv.join(', '):''}`;
+    const inner=`<span class="dt"><b>${esc(F({day:'numeric'}).format(sd))}</b><small>${esc(F({weekday:'short'}).format(sd))}</small></span>
+      <span class="mid"><b>${g.home?'vs':'at'} ${esc(g.opp.place)} ${esc(g.opp.name)}</b><small>${esc(sub)}</small></span><span class="end">${end}<span class="chev">›</span></span>`;
+    return /^https?:\/\//.test(g.link||'')?`<a class="gm" href="${esc(g.link)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="gm">${inner}</div>`;
+  };
+  const gList=arr=>{let mo='';return arr.map(g=>{const m=F({month:'long',year:'numeric'}).format(new Date(g.start));const h=m!==mo?`<p class="mo">${esc(m)}</p>`:'';mo=m;return h+gRow(g)}).join('')};
+  const up=games.filter(g=>!g.result),res=[...done].reverse();
+  let gCur='up';
+  const gf=f=>{gCur=f;$('#glist').innerHTML=(f==='up'?gList(up):gList(res))||'<p class="mo">Nothing here yet.</p>'};
+  seg('#gseg',gf);gf('up');
+
+  /* players */
+  const POS={C:'Center',L:'Left wing',R:'Right wing',D:'Defense',G:'Goalie'};
+  const l5={};done.slice(-5).forEach(g=>Object.entries(det[g.id]?.pts||{}).forEach(([id,[a,b]])=>{l5[id]=(l5[id]||0)+a+b}));
+  const age=b=>{if(!b)return '—';const [y,m,d]=b.split('-').map(Number),t=new Date();let a=t.getFullYear()-y;if(t.getMonth()+1<m||(t.getMonth()+1===m&&t.getDate()<d))a--;return a};
+  const ht=i=>i?`${Math.floor(i/12)}′${i%12}″`:'—';
+  const bioRows=b=>b?[['Age',age(b.born)],['Height',ht(b.ht)],['Weight',b.wt?b.wt+' lb':'—'],[b.pos==='G'?'Catches':'Shoots',b.shoots||'—'],['From',b.from||'—']]:[];
+  const dl=rows=>`<dl>${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  const SORT=[['points','Points','points'],['goals','Goals','goals'],['assists','Assists','assists'],['l5','Hot lately','last 5 games'],['plusMinus','Plus/minus','+/−']];
+  D.skaters.forEach(p=>p.l5=l5[p.id]||0);
+  const pRow=(p,k,lab)=>{const b=bio[p.id],val=k==='plusMinus'?sgn(p[k]):p[k];
+    return `<details class="pl"><summary><span class="no">${b?.num!=null?'#'+esc(b.num):''}</span><span class="nm"><b>${esc(p.first+' '+p.last)}</b><small>${esc(POS[p.pos]||p.pos)} · ${p.goals} G · ${p.assists} A</small></span><span class="big"><b>${esc(val)}</b><small>${esc(lab)}</small></span></summary>
+      ${dl([['Games',p.gamesPlayed],['Points',p.points],['Plus/minus',sgn(p.plusMinus)],['Power-play goals',p.powerPlayGoals],['Game winners',p.gameWinningGoals],['Shots',p.shots],['Shooting',pct(p.shootingPctg)],['Ice time a game',toi(p.avgTimeOnIcePerGame)],['Points, last 5',p.l5],...bioRows(b)])}</details>`};
+  const pf=k=>{const s=SORT.find(x=>x[0]===k);$('#plist').innerHTML=[...D.skaters].sort((a,b)=>b[k]-a[k]||b.points-a.points).map(p=>pRow(p,k,s[2])).join('')};
+  $('#pchips').innerHTML=SORT.map((s,i)=>`<button data-f="${s[0]}" aria-pressed="${i===0}">${esc(s[1])}</button>`).join('');
+  seg('#pchips',pf);pf('points');
+  $('#glst').innerHTML=[...D.goalies].sort((a,b)=>b.gamesPlayed-a.gamesPlayed).map(p=>{const b=bio[p.id];
+    return `<details class="pl"><summary><span class="no">${b?.num!=null?'#'+esc(b.num):''}</span><span class="nm"><b>${esc(p.first+' '+p.last)}</b><small>${esc(rec(p.wins,p.losses,p.overtimeLosses))} · ${p.goalsAgainstAverage!=null?p.goalsAgainstAverage.toFixed(2):'—'} goals against avg</small></span><span class="big"><b>${esc(dec3(p.savePercentage))}</b><small>save %</small></span></summary>
+      ${dl([['Games',p.gamesPlayed],['Starts',p.gamesStarted],['Shots faced',p.shotsAgainst],['Saves',p.saves],['Shutouts',p.shutouts],...bioRows(b)])}</details>`}).join('');
+
+  /* standings */
+  const myDiv=me.div;
+  const row=(r,i)=>`<tr class="${r.abbrev===T?'me':''}"><td>${i}</td><td>${esc(r.short||r.name)}</td><td class="n">${r.gp}</td><td class="n">${esc(rec(r.w,r.l,r.otl))}</td><td class="n"><b>${r.pts}</b></td></tr>`;
+  const tbl=(title,rows,cut)=>`<div class="list">${title?`<div class="tl">${esc(title)}</div>`:''}<table><thead><tr><th>#</th><th>Team</th><th class="n">GP</th><th class="n">Record</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r,i)=>row(r,i+1)+(cut===i+1&&i+1<rows.length?'<tr class="cut"><td colspan="5"></td></tr>':'')).join('')}</tbody></table></div>`;
+  const confDivs=[...new Set(S.filter(r=>r.conf===me.conf).map(r=>r.div))].sort((a,b)=>a===myDiv?-1:b===myDiv?1:0);
+  const vDiv=confDivs.map(d=>tbl(d,S.filter(r=>r.div===d).sort((a,b)=>a.divSeq-b.divSeq),3)).join('');
+  const vWc=confDivs.map(d=>tbl(d+' top 3',S.filter(r=>r.div===d&&r.divSeq<=3).sort((a,b)=>a.divSeq-b.divSeq))).join('')+
+    tbl('Wild card',S.filter(r=>r.conf===me.conf&&r.divSeq>3).sort((a,b)=>a.confSeq-b.confSeq),2);
+  const sf=f=>{$('#stand').innerHTML=(f==='div'?vDiv:vWc)+`<p class="mut" style="font-size:13px">${f==='div'?'The top 3 in each division make the playoffs (above the dashed line), plus two wild cards in each conference.':'The top 2 wild-card teams make the playoffs (above the dashed line).'} Record is wins, losses, overtime losses.</p>`};
+  seg('#sseg',sf);sf('div');
+
+  $('#foot').textContent=`${done.length} games played, ${games.length-done.length} to go.`;
+
+  /* live score: a scheduled tracker writes live/game during each game */
+  function liveFor(){
+    if(!LIVE||!LIVE.updatedAt)return null;
+    const age=(Date.now()-Date.parse(LIVE.updatedAt))/6e4,g=games.find(x=>x.id===LIVE.gameId);
+    if(/^(LIVE|CRIT)$/.test(LIVE.state)&&age<360)return LIVE;
+    if(/^(OFF|FINAL)$/.test(LIVE.state)&&age<720&&!(g&&g.result))return LIVE;
+    return null;
+  }
+  function lift(){
+    const cards=['#live','#next','#last'].map(x=>$(x));
+    cards.forEach(c=>c.classList.remove('lift'));
+    cards.find(c=>!c.hidden)?.classList.add('lift');
+  }
+  function drawLive(){
+    const L=liveFor(),el=$('#live');
+    gf(gCur);
+    if(!L){el.hidden=true;$('#next').hidden=!hasNext;lift();return}
+    const fin=/^(OFF|FINAL)$/.test(L.state),g=games.find(x=>x.id===L.gameId);
+    const per=p=>p==='OT'?'OT':p==='SO'?'SO':ord(+p);
+    const tag=x=>x.str==='pp'?' (PP)':x.str==='sh'?' (SH)':x.mod==='empty-net'?' (EN)':'';
+    const status=fin?'Final'+(L.ptype==='OT'?' in overtime':L.ptype==='SO'?' in a shootout':'')
+      :L.intermission?`Intermission after the ${ord(L.period)}`:L.ptype==='SO'?'Shootout':`${L.ptype==='OT'?'Overtime':ord(L.period)+' period'} · ${L.clock||''} left`;
+    const ago=Math.max(0,Math.round((Date.now()-Date.parse(L.updatedAt))/6e4));
+    const goals=L.goals||[],last=goals[goals.length-1];
+    el.innerHTML=`<div class="lbl">${fin?'':'<span class="pulse"></span>Live · '}${esc(status)}</div>
+      <div class="score"><span class="t">Devils</span><span class="mid">${L.home?'at home':'on the road'}</span><span class="t r">${esc(L.opp?.name)}</span>
+        <span class="n">${esc(L.us?.score??0)}</span><span class="mid">Shots ${esc(L.us?.sog??0)}–${esc(L.them?.sog??0)}</span><span class="n r">${esc(L.them?.score??0)}</span></div>
+      ${last?`<p><b>Latest goal:</b> ${esc(last.who)}${tag(last)} for ${last.team===T?'the Devils':esc(L.opp?.name)}, ${esc(last.t||'')} into ${last.p==='OT'||last.p==='SO'?esc(last.p):'the '+esc(per(last.p))}</p>`:'<p>No goals yet.</p>'}
+      ${goals.length>1?`<details><summary class="more-link">All goals ›</summary><ul class="goals">${goals.map(x=>`<li class="${x.team===T?'us':''}"><span class="mut">${esc(per(x.p))} ${esc(x.t||'')}</span><span>${esc(x.team)} · ${esc(x.who)}${tag(x)} <span class="mut" style="font-weight:400">(${esc(x.us)}–${esc(x.them)})</span></span></li>`).join('')}</ul></details>`:''}
+      <p class="mut" style="font-size:13px">Updated ${ago<1?'just now':ago===1?'1 minute ago':ago+' minutes ago'}.${fin?' Full game stats will show up here shortly.':ago>=15?' No update for a while, so check the game center for the latest.':' The score updates on every goal and every few minutes.'}</p>
+      ${g?`<div class="btns">${link(g.link,'Game center','btn')}</div>`:''}`;
+    el.hidden=false;
+    if(g&&hasNext&&nx&&nx.id===g.id)$('#next').hidden=true;
+    lift();
+  }
+  lift();
+  (async()=>{
+    let db=null;
+    try{db=await window.claude?.use?.('db')}catch{}
+    if(!db)return;
+    try{db.doc('live/game').onSnapshot(snap=>{LIVE=snap.exists?snap.data():null;drawLive()},()=>{})}catch{}
+  })();
+  setInterval(()=>{if(LIVE)drawLive()},30000);
+}
+}
+</script>
+</body>
+</html>

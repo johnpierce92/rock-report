@@ -1,0 +1,16 @@
+{
+  "name": "The Rock Report",
+  "short_name": "Rock Report",
+  "description": "An unofficial New Jersey Devils fan app: scores, schedule, player stats and standings.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ce1126",
+  "theme_color": "#ce1126",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

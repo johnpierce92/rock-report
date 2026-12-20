@@ -1,0 +1,7 @@
+{
+  "appId": "app.rockreport.devilsfan",
+  "appName": "Rock Report",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ce1126" },
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

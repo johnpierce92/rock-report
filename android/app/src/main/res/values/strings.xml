@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rock Report</string>
+    <string name="title_activity_main">Rock Report</string>
+    <string name="package_name">app.rockreport.devilsfan</string>
+    <string name="custom_url_scheme">app.rockreport.devilsfan</string>
+</resources>

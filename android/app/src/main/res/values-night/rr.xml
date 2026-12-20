@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rrStatusBar">#8C0C1B</color>
+    <color name="rrNavBar">#1A1A1E</color>
+    <bool name="rrLightNav">false</bool>
+</resources>

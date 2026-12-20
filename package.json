@@ -1,0 +1,19 @@
+{
+  "name": "rock-report",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Rock Report: an unofficial New Jersey Devils fan app",
+  "scripts": {
+    "page": "python3 tools/build_page.py",
+    "sync": "npx cap sync android",
+    "apk": "npm run page && python3 tools/make_icons.py && python3 tools/make_splash.py && npx cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/browser": "^7.0.5",
+    "@capacitor/core": "^7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}

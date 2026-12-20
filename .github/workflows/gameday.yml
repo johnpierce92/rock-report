@@ -1,0 +1,20 @@
+# Twice a day, a few hours before the usual puck drops: if the Devils play soon, follow the
+# game and save live.json on every change (and about once a minute while play is on).
+# Most runs find no game and finish in seconds.
+name: Game day live scores
+on:
+  schedule: [{ cron: "40 2,16,22 * * *" }]   # 11:40 AM, 5:40 PM and 9:40 PM Eastern (an hour later in summer)
+  push:
+    branches: [main]
+    paths: ["tools/gameday.py", "tools/live.py", ".github/workflows/gameday.yml"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: gameday, cancel-in-progress: false }
+jobs:
+  follow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/gameday.py
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

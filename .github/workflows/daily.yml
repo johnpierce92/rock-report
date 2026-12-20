@@ -1,0 +1,19 @@
+# Every morning: rebuild data.json (schedule, results, stats, standings) on the "data" branch.
+name: Morning data refresh
+on:
+  schedule: [{ cron: "38 9 * * *" }]   # 4:38 AM Eastern (5:38 in summer)
+  push:
+    branches: [main]
+    paths: ["tools/devils_fetch.py", "tools/ghdata.py", ".github/workflows/daily.yml"]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: data-refresh, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/devils_fetch.py data.json
+      - run: python3 tools/ghdata.py data.json "Morning data refresh"
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
