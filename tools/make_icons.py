@@ -1,4 +1,5 @@
-"""Draw the app icon: an original design in Devils colours (horned puck with a pointed tail)."""
+"""Draw the web app's icon: an original design in Devils colours (horned puck with a pointed tail).
+The Android app has its own icon, drawn by tools/make_android_icons.js."""
 from PIL import Image, ImageDraw, ImageFont
 import os
 RED, DARK, WHITE = (206, 17, 38), (20, 20, 22), (255, 255, 255)
@@ -62,15 +63,4 @@ art(512, scale=0.78).save("www/icons/icon-512-maskable.png")
 art(180).convert("RGB").save("www/icons/apple-touch-icon.png")
 art(1024).convert("RGB").save("tools/icon-1024.png")
 
-res = "android/app/src/main/res"
-if os.path.isdir(res):
-    for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-        dd = f"{res}/mipmap-{dens}"
-        rounded(art(px, scale=0.92), px * 0.18).save(f"{dd}/ic_launcher.png")
-        circle(art(px, scale=0.80)).save(f"{dd}/ic_launcher_round.png")
-        fg = int(px * 108 / 48)
-        art(fg, scale=0.66 * 0.95, bg=False).save(f"{dd}/ic_launcher_foreground.png")
-    open(f"{res}/values/ic_launcher_background.xml", "w").write(
-        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#CE1126</color>\n</resources>\n')
-    print("android icons written")
 print("web icons written")

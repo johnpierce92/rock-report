@@ -6,7 +6,7 @@
   "scripts": {
     "page": "python3 tools/build_page.py",
     "sync": "npx cap sync android",
-    "apk": "npm run page && python3 tools/make_icons.py && python3 tools/make_splash.py && npx cap sync android && cd android && ./gradlew assembleRelease"
+    "apk": "npm run page && python3 tools/make_icons.py && node tools/make_android_icons.js && npx cap sync android && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

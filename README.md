@@ -38,4 +38,8 @@ cd android && ./gradlew assembleRelease
 
 Release builds are signed with a key kept outside this repository (`keys/`, ignored by git).
 
+The Android app's icon, a slanted RR in red on black, is `tools/rr-icon.svg` (`tools/rr-mark.svg` is the RR alone).
+`node tools/make_android_icons.js` redraws the Android icons and launch screens from them; it needs Playwright.
+The web app keeps its own icon, drawn by `tools/make_icons.py`.
+
 Fonts: Barlow and Barlow Condensed, SIL Open Font License.

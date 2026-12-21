@@ -2,5 +2,6 @@
 <resources>
     <color name="rrStatusBar">#CE1126</color>
     <color name="rrNavBar">#FFFFFF</color>
+    <color name="rrSplash">#141416</color>
     <bool name="rrLightNav">true</bool>
 </resources>

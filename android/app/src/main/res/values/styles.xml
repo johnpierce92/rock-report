@@ -20,8 +20,8 @@
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">@color/rrStatusBar</item>
+        <item name="windowSplashScreenBackground">@color/rrSplash</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
-        <item name="android:statusBarColor">@color/rrStatusBar</item>
+        <item name="android:statusBarColor">@color/rrSplash</item>
     </style>
 </resources>
